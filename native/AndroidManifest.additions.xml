@@ -1,0 +1,26 @@
+<!--
+  Merge into android/app/src/main/AndroidManifest.xml after `npx cap add android`.
+-->
+
+<!-- inside <manifest> -->
+<uses-permission android:name="android.permission.NFC" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-feature android:name="android.hardware.nfc" android:required="true" />
+<uses-feature android:name="android.hardware.camera" android:required="true" />
+
+<!-- inside the MainActivity <activity> (keep launchMode="singleTask", which Capacitor sets by default) -->
+
+<!-- 1) Verified App Link: tapping a meter tag with the app CLOSED opens the app at that meter.
+        Needs https://vertexqualityhub.com/.well-known/assetlinks.json with this app's signing SHA-256. -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="https" android:host="vertexqualityhub.com" android:pathPrefix="/m/" />
+</intent-filter>
+
+<!-- No NDEF_DISCOVERED filter on purpose: Android falls back to ACTION_VIEW for a URL tag, the verified
+     App Link above sends it straight to the app (no chooser), and Capacitor's appUrlOpen receives it.
+     While the app is open, reader mode takes the tap directly (and also gets the chip UID). -->

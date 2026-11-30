@@ -1,0 +1,11 @@
+<!-- Merge into ios/App/App/Info.plist -->
+<key>NFCReaderUsageDescription</key>
+<string>Vertex Meters reads the NFC tag on each meter so you always record the right meter.</string>
+<key>NSCameraUsageDescription</key>
+<string>A photo of the meter dial is kept as evidence of each reading.</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Your approximate location is attached to readings as extra evidence.</string>
+<!-- NTAG213 is ISO 14443 / MIFARE Ultralight and needs no AID; this entry only matters if an ISO 7816 tag is scanned
+     (iOS requires the key to exist when NFCTagReaderSession polls ISO 14443). Harmless otherwise. -->
+<key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
+<array><string>D2760000850101</string></array>

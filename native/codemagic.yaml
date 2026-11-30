@@ -1,0 +1,45 @@
+# Codemagic workflows for Vertex Meters (same approach as the plantroom checks app).
+# Set the environment groups in Codemagic: vertex_meters_env (VITE_* values), app_store_credentials,
+# and the Android keystore (vertex_meters_keystore). Output: signed AAB/APK for Intune (Managed Google Play
+# private app or LOB) and an IPA for Intune LOB / Apple Business Manager custom app.
+workflows:
+  android-release:
+    name: Vertex Meters - Android
+    instance_type: linux_x2
+    environment:
+      groups: [vertex_meters_env]
+      android_signing: [vertex_meters_keystore]
+      node: 22
+      java: 21
+    scripts:
+      - name: Install & build web
+        script: npm ci && npm run build
+      - name: Capacitor sync
+        script: npx cap sync android
+      - name: Build release bundle
+        script: cd android && ./gradlew bundleRelease assembleRelease
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+      - android/app/build/outputs/**/*.apk
+
+  ios-release:
+    name: Vertex Meters - iOS
+    instance_type: mac_mini_m2
+    environment:
+      groups: [vertex_meters_env]
+      ios_signing:
+        distribution_type: app_store   # or enterprise / ad_hoc for Intune LOB
+        bundle_identifier: com.vertexservicesgroup.meters
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install & build web
+        script: npm ci && npm run build
+      - name: Capacitor sync
+        script: npx cap sync ios
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
