@@ -173,7 +173,15 @@ export default function App() {
   // deep links: https://vertexqualityhub.com/m/<code> opened from a tag while the app was closed
   useEffect(() => {
     if (phase !== 'ready') return undefined;
-    const handle = (url) => { const code = codeFromText(url); if (code) openRef.current({ code, method: 'url' }); };
+    // MainActivity adds ?uid=<chip id> when Android hands us the tag directly (NDEF_DISCOVERED),
+    // so a tap with the app closed still counts as an NFC-verified read. Plain links stay 'url'.
+    const handle = (url) => {
+      const code = codeFromText(url);
+      if (!code) return;
+      let uid = null;
+      try { uid = new URL(url).searchParams.get('uid'); } catch { /* not a full URL */ }
+      openRef.current(uid ? { code, method: 'nfc', uid: uid.toUpperCase() } : { code, method: 'url' });
+    };
     CapApp.getLaunchUrl().then((r) => r?.url && handle(r.url)).catch(() => {});
     const h = CapApp.addListener('appUrlOpen', ({ url }) => handle(url));
     return () => { h.then((x) => x.remove()); };
