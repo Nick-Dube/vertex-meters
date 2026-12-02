@@ -24,9 +24,9 @@
     "@capacitor/network": "^8.0.1",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4",
+    "@capgo/capacitor-nfc": "^8.3.12",
     "amazon-cognito-identity-js": "^6.3.22",
     "lucide-react": "^1.84.0",
-    "phonegap-nfc": "^1.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
