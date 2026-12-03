@@ -45,6 +45,12 @@ export default function Reading({ meterId, method: initialMethod, uid: initialUi
 
   useEffect(() => { quickLocation().then((l) => { loc.current = l; }); }, []);
   useEffect(() => { if (registers.length && active == null) setActive(registers[0].id); }, [registers, active]);
+  // keep the register being typed into visible above the keypad
+  useEffect(() => {
+    if (!keypad) return;
+    const t = setTimeout(() => document.querySelector('.reg.active')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
+    return () => clearTimeout(t);
+  }, [keypad, active]);
 
   // tell App about this screen (same-tag upgrade, unsaved-changes guard, Android back)
   const dirtyRef = useRef(dirty);
@@ -202,7 +208,7 @@ export default function Reading({ meterId, method: initialMethod, uid: initialUi
             {done.values.map((v) => (
               <div className="kv" key={v.registerId}>
                 <span>{v.name}</span>
-                <span className="tabular"><b>{formatNumber(v.raw, 3)}</b> {unitDef(v.unit).short}{v.consumption != null && v.consumption >= 0 && <span className="muted"> · +{formatNumber(v.consumption, 1)}</span>}</span>
+                <span className="tabular"><b>{formatNumber(v.raw, 3)}</b> {unitDef(v.unit).short}{v.consumption != null && v.consumption >= 0 && <span className="muted"> · {formatNumber(v.consumption, 1)} used</span>}</span>
               </div>
             ))}
           </div>
